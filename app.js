@@ -299,7 +299,88 @@
   };
 
   /* ------------------------------------------------------------------------
-     2. 3D PERSPECTIVE TILT (Calm, dignified — no flashing/particles)
+     2. GENTLE AMBIENT VIDEO-LIKE BACKGROUND (Slow silk waves & soft bokeh)
+     ------------------------------------------------------------------------ */
+  const ambientCanvas = document.getElementById('hero-ambient');
+  if (ambientCanvas && !prefersReduced) {
+    const actx = ambientCanvas.getContext('2d');
+    let aw = 0, ah = 0;
+    const adpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const waves = [
+      { cx: 0.18, cy: 0.25, rx: 0.42, ry: 0.55, sx: 0.00018, sy: 0.00014, phase: 0.0, color: 'rgba(127, 155, 167, 0.28)' },
+      { cx: 0.78, cy: 0.30, rx: 0.40, ry: 0.52, sx: 0.00013, sy: 0.00017, phase: 2.1, color: 'rgba(197, 210, 215, 0.16)' },
+      { cx: 0.52, cy: 0.82, rx: 0.46, ry: 0.44, sx: 0.00015, sy: 0.00012, phase: 4.0, color: 'rgba(176, 137, 104, 0.18)' }
+    ];
+
+    const motes = [];
+    const initMotes = () => {
+      motes.length = 0;
+      const count = aw < 720 ? 18 : 30;
+      for (let i = 0; i < count; i++) {
+        motes.push({
+          x: Math.random() * aw,
+          y: Math.random() * ah,
+          r: Math.random() * 26 + 10,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: -(Math.random() * 0.12 + 0.04),
+          a: Math.random() * 0.055 + 0.02,
+          warm: i % 3 === 0
+        });
+      }
+    };
+
+    const resizeAmbient = () => {
+      aw = ambientCanvas.offsetWidth;
+      ah = ambientCanvas.offsetHeight;
+      ambientCanvas.width = aw * adpr;
+      ambientCanvas.height = ah * adpr;
+      actx.setTransform(adpr, 0, 0, adpr, 0, 0);
+      initMotes();
+    };
+    resizeAmbient();
+    window.addEventListener('resize', resizeAmbient);
+
+    const drawAmbient = (t) => {
+      actx.clearRect(0, 0, aw, ah);
+
+      // Slow drifting light curtains (silk-gradient loop)
+      for (const wv of waves) {
+        const x = (wv.cx + Math.sin(t * wv.sx + wv.phase) * 0.11) * aw;
+        const y = (wv.cy + Math.cos(t * wv.sy + wv.phase) * 0.09) * ah;
+        const rad = Math.max(aw * wv.rx, ah * wv.ry);
+        const g = actx.createRadialGradient(x, y, 0, x, y, rad);
+        g.addColorStop(0, wv.color);
+        g.addColorStop(1, 'rgba(33, 55, 68, 0)');
+        actx.fillStyle = g;
+        actx.fillRect(0, 0, aw, ah);
+      }
+
+      // Soft out-of-focus bokeh drifting gently upward
+      for (const m of motes) {
+        m.x += m.vx;
+        m.y += m.vy;
+        if (m.y + m.r < 0) { m.y = ah + m.r; m.x = Math.random() * aw; }
+        if (m.x + m.r < 0) m.x = aw + m.r;
+        if (m.x - m.r > aw) m.x = -m.r;
+
+        const mg = actx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+        const rgb = m.warm ? '244, 240, 233' : '197, 210, 215';
+        mg.addColorStop(0, `rgba(${rgb}, ${m.a})`);
+        mg.addColorStop(1, `rgba(${rgb}, 0)`);
+        actx.fillStyle = mg;
+        actx.beginPath();
+        actx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        actx.fill();
+      }
+
+      requestAnimationFrame(drawAmbient);
+    };
+    requestAnimationFrame(drawAmbient);
+  }
+
+  /* ------------------------------------------------------------------------
+     3. 3D PERSPECTIVE TILT (Calm, dignified — no flashing)
      ------------------------------------------------------------------------ */
   function bindTilt(el, maxDeg = 8) {
     if (isTouch || prefersReduced) return;

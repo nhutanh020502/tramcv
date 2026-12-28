@@ -209,9 +209,31 @@ button { font-family: inherit; color: inherit; background: none; border: 0; curs
   color: var(--ivory);
   background: linear-gradient(135deg, #1d313d 0%, #2b4757 55%, #3c5f70 100%);
   border-bottom: 1px solid rgba(197, 210, 215, 0.28);
+  overflow: hidden;
+}
+
+#hero-ambient,
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(22, 38, 48, 0.42) 0%, rgba(33, 55, 68, 0.18) 55%, rgba(22, 38, 48, 0.28) 100%);
 }
 
 .hero-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1.22fr 0.86fr;
   gap: 4.5rem;
