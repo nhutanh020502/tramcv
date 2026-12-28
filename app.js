@@ -199,6 +199,8 @@
       'exp.tag.mkt': 'Digital Marketing &amp; SEO',
       'exp.tag.legal': 'Legal Content',
       'exp.tag.edit': 'Legal Editorial',
+      'exp.lo.role': 'Cộng tác viên viết bài pháp lý',
+      'exp.lo.desc': 'Nghiên cứu văn bản pháp luật hiện hành, biên soạn và hiệu đính các bài viết pháp lý chuẩn xác, dễ hiểu phục vụ độc giả trực tuyến.',
       'exp.snt.role': 'Admin Fanpage, SEO Website',
       'exp.snt.desc': 'Quản trị nội dung fanpage thương hiệu, lên kế hoạch bài đăng và triển khai viết bài chuẩn SEO website nhằm gia tăng hiện diện trực tuyến và tiếp cận khách hàng tiềm năng.',
       'exp.acc.role': 'Chuyên viên Content Pháp lý',
@@ -263,6 +265,8 @@
       'exp.tag.mkt': 'Digital Marketing &amp; SEO',
       'exp.tag.legal': 'Legal Content',
       'exp.tag.edit': 'Legal Editorial',
+      'exp.lo.role': 'Contributing Legal Writer',
+      'exp.lo.desc': 'Researching current regulations, authoring, and editing accurate, accessible legal articles for online readers.',
       'exp.snt.role': 'Fanpage Admin &amp; Website SEO',
       'exp.snt.desc': 'Managing brand fanpage content, planning editorial calendars, and producing SEO-optimized articles to expand online visibility and reach prospective travelers.',
       'exp.acc.role': 'Legal Content Specialist',
@@ -608,15 +612,18 @@
     });
   });
 
-  document.getElementById('contact-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const subj = encodeURIComponent(`[Portfolio] Liên hệ từ ${f.name.value.trim()}`);
-    const body = encodeURIComponent(`Từ: ${f.name.value.trim()} (${f.email.value.trim()})\n\n${f.message.value.trim()}`);
-    window.open(`mailto:baotramtran127@gmail.com?subject=${subj}&body=${body}`, '_self');
-    showToast(lang === 'vi' ? 'Đã mở trình gửi email.' : 'Opened your email client.');
-    f.reset();
-  });
+  const contactForm = document.getElementById('contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const subj = encodeURIComponent(`[Portfolio] Liên hệ từ ${f.name.value.trim()}`);
+      const body = encodeURIComponent(`Từ: ${f.name.value.trim()} (${f.email.value.trim()})\n\n${f.message.value.trim()}`);
+      window.open(`mailto:baotramtran127@gmail.com?subject=${subj}&body=${body}`, '_self');
+      showToast(lang === 'vi' ? 'Đã mở trình gửi email.' : 'Opened your email client.');
+      f.reset();
+    });
+  }
 
   document.getElementById('year').textContent = new Date().getFullYear();
 })();

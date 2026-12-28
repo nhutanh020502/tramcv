@@ -409,14 +409,14 @@ button { font-family: inherit; color: inherit; background: none; border: 0; curs
 /* ================= ABOUT & SLATE STATS BAR ================= */
 .about-band {
   background: var(--ivory);
-  padding: 0 0 2.6rem;
+  padding: 0 0 2.2rem;
 }
 .stats-row {
   position: relative;
   z-index: 5;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: -2.2rem auto 2.5rem;
+  margin: -2.2rem auto 0;
   border-radius: 10px;
   background: var(--slate);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -1003,7 +1003,7 @@ button { font-family: inherit; color: inherit; background: none; border: 0; curs
   }
   .hero-portrait { order: -1; }
   .portrait-stage { width: min(270px, 80vw); }
-  .stats-row { grid-template-columns: repeat(2, 1fr); margin-top: -1.8rem; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); margin-top: -1.8rem; margin-bottom: 0; }
   .stat:nth-child(2) { border-right: 0; }
   .stat:nth-child(1), .stat:nth-child(2) { border-bottom: 1px solid rgba(255, 255, 255, 0.24); }
   .pillars { grid-template-columns: 1fr; }
