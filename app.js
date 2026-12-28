@@ -299,7 +299,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     2. GENTLE AMBIENT VIDEO-LIKE BACKGROUND (Slow silk waves & soft bokeh)
+     2. GENTLE AMBIENT VIDEO-LIKE BACKGROUND (Visible silk waves, light rays & bokeh)
      ------------------------------------------------------------------------ */
   const ambientCanvas = document.getElementById('hero-ambient');
   if (ambientCanvas && !prefersReduced) {
@@ -307,24 +307,25 @@
     let aw = 0, ah = 0;
     const adpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    const waves = [
-      { cx: 0.18, cy: 0.25, rx: 0.42, ry: 0.55, sx: 0.00018, sy: 0.00014, phase: 0.0, color: 'rgba(127, 155, 167, 0.28)' },
-      { cx: 0.78, cy: 0.30, rx: 0.40, ry: 0.52, sx: 0.00013, sy: 0.00017, phase: 2.1, color: 'rgba(197, 210, 215, 0.16)' },
-      { cx: 0.52, cy: 0.82, rx: 0.46, ry: 0.44, sx: 0.00015, sy: 0.00012, phase: 4.0, color: 'rgba(176, 137, 104, 0.18)' }
+    const silkLines = [
+      { base: 0.32, amp: 38, freq: 0.0028, speed: 0.00055, phase: 0.0, width: 2.2, alpha: 0.22, color: '197, 210, 215' },
+      { base: 0.44, amp: 46, freq: 0.0022, speed: 0.00042, phase: 1.8, width: 1.8, alpha: 0.16, color: '244, 240, 233' },
+      { base: 0.62, amp: 34, freq: 0.0031, speed: 0.00062, phase: 3.4, width: 2.0, alpha: 0.20, color: '215, 190, 159' },
+      { base: 0.76, amp: 42, freq: 0.0024, speed: 0.00038, phase: 5.1, width: 1.5, alpha: 0.18, color: '197, 210, 215' }
     ];
 
-    const motes = [];
-    const initMotes = () => {
-      motes.length = 0;
-      const count = aw < 720 ? 18 : 30;
+    const orbs = [];
+    const initOrbs = () => {
+      orbs.length = 0;
+      const count = aw < 720 ? 14 : 26;
       for (let i = 0; i < count; i++) {
-        motes.push({
+        orbs.push({
           x: Math.random() * aw,
           y: Math.random() * ah,
-          r: Math.random() * 26 + 10,
-          vx: (Math.random() - 0.5) * 0.14,
-          vy: -(Math.random() * 0.12 + 0.04),
-          a: Math.random() * 0.055 + 0.02,
+          r: Math.random() * 44 + 14,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -(Math.random() * 0.42 + 0.18),
+          a: Math.random() * 0.14 + 0.07,
           warm: i % 3 === 0
         });
       }
@@ -336,7 +337,7 @@
       ambientCanvas.width = aw * adpr;
       ambientCanvas.height = ah * adpr;
       actx.setTransform(adpr, 0, 0, adpr, 0, 0);
-      initMotes();
+      initOrbs();
     };
     resizeAmbient();
     window.addEventListener('resize', resizeAmbient);
@@ -344,20 +345,41 @@
     const drawAmbient = (t) => {
       actx.clearRect(0, 0, aw, ah);
 
-      // Slow drifting light curtains (silk-gradient loop)
-      for (const wv of waves) {
-        const x = (wv.cx + Math.sin(t * wv.sx + wv.phase) * 0.11) * aw;
-        const y = (wv.cy + Math.cos(t * wv.sy + wv.phase) * 0.09) * ah;
-        const rad = Math.max(aw * wv.rx, ah * wv.ry);
-        const g = actx.createRadialGradient(x, y, 0, x, y, rad);
-        g.addColorStop(0, wv.color);
-        g.addColorStop(1, 'rgba(33, 55, 68, 0)');
-        actx.fillStyle = g;
-        actx.fillRect(0, 0, aw, ah);
+      // 1. Slow diagonal sunlit sheen sweeping softly across the hero
+      const sweepX = (0.15 + (Math.sin(t * 0.00035) * 0.5 + 0.5) * 0.7) * aw;
+      const beam = actx.createRadialGradient(sweepX, ah * 0.25, 0, sweepX, ah * 0.25, aw * 0.52);
+      beam.addColorStop(0, 'rgba(197, 210, 215, 0.24)');
+      beam.addColorStop(0.55, 'rgba(127, 155, 167, 0.10)');
+      beam.addColorStop(1, 'rgba(33, 55, 68, 0)');
+      actx.fillStyle = beam;
+      actx.fillRect(0, 0, aw, ah);
+
+      // Warm sand ambient corner drift
+      const warmX = (0.8 - Math.sin(t * 0.00028) * 0.18) * aw;
+      const warmY = (0.75 + Math.cos(t * 0.00024) * 0.15) * ah;
+      const wBeam = actx.createRadialGradient(warmX, warmY, 0, warmX, warmY, aw * 0.44);
+      wBeam.addColorStop(0, 'rgba(215, 190, 159, 0.22)');
+      wBeam.addColorStop(1, 'rgba(33, 55, 68, 0)');
+      actx.fillStyle = wBeam;
+      actx.fillRect(0, 0, aw, ah);
+
+      // 2. Smooth flowing silk wave ribbons
+      for (const s of silkLines) {
+        actx.beginPath();
+        for (let x = 0; x <= aw; x += 12) {
+          const y = ah * s.base
+            + Math.sin(x * s.freq + t * s.speed + s.phase) * s.amp
+            + Math.cos(x * s.freq * 0.5 - t * s.speed * 0.6) * (s.amp * 0.45);
+          if (x === 0) actx.moveTo(x, y);
+          else actx.lineTo(x, y);
+        }
+        actx.strokeStyle = `rgba(${s.color}, ${s.alpha})`;
+        actx.lineWidth = s.width;
+        actx.stroke();
       }
 
-      // Soft out-of-focus bokeh drifting gently upward
-      for (const m of motes) {
+      // 3. Clearly visible gentle out-of-focus bokeh orbs floating upward
+      for (const m of orbs) {
         m.x += m.vx;
         m.y += m.vy;
         if (m.y + m.r < 0) { m.y = ah + m.r; m.x = Math.random() * aw; }
@@ -367,6 +389,7 @@
         const mg = actx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
         const rgb = m.warm ? '244, 240, 233' : '197, 210, 215';
         mg.addColorStop(0, `rgba(${rgb}, ${m.a})`);
+        mg.addColorStop(0.55, `rgba(${rgb}, ${m.a * 0.45})`);
         mg.addColorStop(1, `rgba(${rgb}, 0)`);
         actx.fillStyle = mg;
         actx.beginPath();
